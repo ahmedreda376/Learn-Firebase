@@ -2,7 +2,9 @@ import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_application_1/features/Auth/Presentation/screens/home_screen.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Auth {
   // Login
@@ -59,6 +61,49 @@ class Auth {
     }
   }
 
+  // Login As Guest
+  Future<void> guest(BuildContext context) async {
+    try {
+      UserCredential credential = await FirebaseAuth.instance
+          .signInAnonymously();
+
+      print("Guest Login Successfully");
+      print("Guest UID: ${credential.user?.uid}");
+
+      if (!context.mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => Homepage()),
+      );
+    } on FirebaseAuthException catch (e) {
+      print("Firebase Error Code: ${e.code}");
+      print("Firebase Error Message: ${e.message}");
+
+      if (!context.mounted) return;
+
+      AwesomeDialog(
+        context: context,
+        dialogType: DialogType.error,
+        title: 'Guest Login Error',
+        desc: '${e.code}\n${e.message}',
+        btnOkOnPress: () {},
+      ).show();
+    } catch (e) {
+      print("General Error: $e");
+
+      if (!context.mounted) return;
+
+      AwesomeDialog(
+        context: context,
+        dialogType: DialogType.error,
+        title: 'Error',
+        desc: e.toString(),
+        btnOkOnPress: () {},
+      ).show();
+    }
+  }
+
   // SignUp
   Future<void> signUp(
     String email,
@@ -111,7 +156,6 @@ class Auth {
   }
 
   // Signin With Google
-
   Future signInWithGoogle() async {
     // Web
     if (kIsWeb) {

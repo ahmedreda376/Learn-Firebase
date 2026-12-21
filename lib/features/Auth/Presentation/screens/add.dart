@@ -1,8 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/Auth/Presentation/screens/home_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/features/Auth/Presentation/widgets/custom_textformField.dart';
 import 'package:flutter_application_1/features/Auth/Presentation/widgets/custombuttonauth.dart';
-
 
 class AddCategory extends StatefulWidget {
   const AddCategory({super.key});
@@ -16,46 +17,60 @@ class _AddCategoryState extends State<AddCategory> {
 
   TextEditingController name = TextEditingController();
 
-  CollectionReference categories = FirebaseFirestore.instance.collection(
-    "categories",
-  );
+  CollectionReference users = FirebaseFirestore.instance.collection("users");
 
-  addCategory() async {
+  updateName() async {
     if (formState.currentState!.validate()) {
       try {
-        DocumentReference response = await categories.add({"name": name.text});
-        Navigator.of(context).pushReplacementNamed("homepage");
+        await users.doc(FirebaseAuth.instance.currentUser!.uid).set({
+          "full_name": name.text,
+        });
+        print("Name Updated Successfully");
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => Homepage()),
+        );
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Name Updated Successfully")),
+        );
       } catch (e) {
-        print("Error $e ");
+        print("Error $e");
       }
     }
   }
 
   @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Add Category")),
+      appBar: AppBar(title: const Text("Update Name")),
       body: Form(
         key: formState,
         child: Column(
           children: [
             Container(
-              padding: EdgeInsets.symmetric(vertical: 20, horizontal: 25),
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 25),
               child: CustomTextForm(
-                hinttext: "Enter Name",
+                hinttext: "Enter Full Name",
                 mycontroller: name,
                 validator: (val) {
-                  if (val == "") {
-                    return "Can't To be Empty";
+                  if (val == null || val.trim().isEmpty) {
+                    return "Can't Be Empty";
                   }
                   return null;
                 },
               ),
             ),
             CustomButtonAuth(
-              title: "Add",
+              title: "Update",
               onPressed: () {
-                addCategory();
+                updateName();
               },
             ),
           ],

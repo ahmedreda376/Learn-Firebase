@@ -1,8 +1,8 @@
-// ignore_for_file: prefer_const_literals_to_create_immutables
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/Auth/Data/auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
@@ -22,54 +22,62 @@ class _HomepageState extends State<Homepage> {
         },
         child: Icon(Icons.add),
       ),
+
       appBar: AppBar(
-        title: const Text('Homepage'),
+        title: Text('Homepage'),
         actions: [
           IconButton(
             onPressed: () async {
-              // await GoogleSignIn.instance.signOut();
-
               await Auth().logOut(context);
 
               if (!context.mounted) return;
 
               Navigator.of(context)
-                  .pushNamedAndRemoveUntil("login", (route) => false);
+                  .pushNamedAndRemoveUntil(
+                "login",
+                (route) => false,
+              );
             },
-            icon: const Icon(Icons.exit_to_app),
+            icon: Icon(Icons.exit_to_app),
           ),
         ],
       ),
-      body: GridView(
-        // 3
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisExtent: 160,
-        ),
-        children: [
-          Card(
-            child: Container(
-              padding: EdgeInsets.all(10),
-              child: Column(
-                children: [
-                  Image.asset("images/folder.png", height: 100),
-                  Text("Company"),
-                ],
+
+      body: FutureBuilder(
+        future: FirebaseFirestore.instance
+            .collection('users')
+            .doc(FirebaseAuth.instance.currentUser!.uid)
+            .get(),
+
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Error'),
+            );
+          }
+
+          if (!snapshot.hasData || !snapshot.data!.exists) {
+            return Center(
+              child: Text('User Not Found'),
+            );
+          }
+
+          return Center(
+            child: Text(
+              'Welcome ${snapshot.data!['full_name']}',
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          ),
-          Card(
-            child: Container(
-              padding: EdgeInsets.all(10),
-              child: Column(
-                children: [
-                  Image.asset("images/folder.png", height: 100),
-                  Text("Home"),
-                ],
-              ),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

@@ -179,6 +179,22 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             Container(height: 20),
+
+
+            MaterialButton(
+              height: 40,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              color: Colors.blue[700],
+              textColor: Colors.white,
+              onPressed: () async{
+           await Auth().guest(context);
+            },
+              child: Text('SignIn as a Guest')),
+
+            Container(height: 20),
+
             // Text("Don't Have An Account ? Resister" , textAlign: TextAlign.center,)
             InkWell(
               onTap: () {
